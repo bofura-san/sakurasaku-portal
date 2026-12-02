@@ -758,6 +758,7 @@
   // ---- クイズモード ----
   const quizEl = document.getElementById('quiz');
   let deck = [], cur = null, known = 0, total = 0;
+  let againCount = new Map();
   function quizPool() {
     return WORDS.filter(w => {
       if (!levelSet || levelFilter === "") return true;
@@ -774,7 +775,7 @@
   }
   function startQuiz() {
     deck = shuffle(quizPool().slice());
-    total = deck.length; known = 0;
+    total = deck.length; known = 0; againCount = new Map();
     nextCard();
   }
   function nextCard() {
@@ -809,7 +810,12 @@
     btns.innerHTML = '<button class="qbtn ok" id="qKnown">✓ 覚えた</button><button class="qbtn" id="qAgain">まだ</button>';
     document.getElementById('qKnown').addEventListener('click', () => { known++; nextCard(); });
     document.getElementById('qAgain').addEventListener('click', () => {
-      const pos = Math.min(deck.length, 2 + Math.floor(Math.random() * 3));
+      const n = (againCount.get(cur) || 0) + 1;
+      againCount.set(cur, n);
+      let pos;
+      if (n === 1) pos = Math.min(deck.length, 10 + Math.floor(Math.random() * 6));
+      else if (n === 2) pos = Math.min(deck.length, 20 + Math.floor(Math.random() * 11));
+      else pos = deck.length;
       deck.splice(pos, 0, cur);
       nextCard();
     });
