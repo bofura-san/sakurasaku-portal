@@ -6,25 +6,47 @@
 <title>サクラサク寮歌 ポータル</title>
 <style>
   :root{
-    --bg:#faf7f2; --card:#ffffff; --ink:#2b2622; --muted:#7a6f66;
+    --bg:#faf7f2; --card:#ffffff; --inner:#f8f2ec; --chip-bg:#ffffff;
+    --ink:#2b2622; --muted:#7a6f66;
     --accent:#c2567a; --accent2:#5b8c5a; --line:#e7ddd2; --chip:#f3e9e2;
+    /* better-ui: layered shadow ring (light) */
+    --shadow-border:
+      0px 0px 0px 1px oklch(0 0 0 / 0.06),
+      0px 1px 2px -1px oklch(0 0 0 / 0.06),
+      0px 2px 4px 0px oklch(0 0 0 / 0.04);
+    --shadow-border-hover:
+      0px 0px 0px 1px oklch(0 0 0 / 0.08),
+      0px 1px 2px -1px oklch(0 0 0 / 0.08),
+      0px 2px 4px 0px oklch(0 0 0 / 0.06);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#1d1a17; --card:#2a2521; --ink:#ece5dc; --muted:#a89a8c;
-      --accent:#e08bab; --accent2:#93c491; --line:#453c34; --chip:#38302a; }
+    :root{ --bg:#1d1a17; --card:#2a2521; --inner:#332c26; --chip-bg:#2a2521;
+      --ink:#ece5dc; --muted:#a89a8c;
+      --accent:#e08bab; --accent2:#93c491; --line:#453c34; --chip:#38302a;
+      /* better-ui: dark mode keeps one white ring */
+      --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+      --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13); }
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-    line-height:1.7;padding:32px 16px 64px}
+    line-height:1.7;padding:40px 16px 64px}
+  ::selection{background:var(--accent);color:#fff}
   .wrap{max-width:760px;margin:0 auto}
   header{text-align:center;margin-bottom:8px}
   h1{font-size:2rem;margin:0;letter-spacing:.12em}
   h1 .sakura{color:var(--accent)}
   .subtitle{color:var(--muted);font-size:.95rem;margin-top:4px}
   .series-note{color:var(--muted);font-size:.85rem;text-align:center;margin:10px 0 28px}
-  .ep{background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:20px 22px;margin-bottom:18px}
+
+  /* Card: outer radius 24 = inner radius 16 + padding 8 (concentric) */
+  .ep{background:var(--card);border:1px solid transparent;border-radius:24px;
+    padding:8px;margin-bottom:18px;box-shadow:var(--shadow-border);
+    transition-property:box-shadow;transition-duration:150ms;transition-timing-function:ease-out}
+  .ep-inner{background:var(--inner);border-radius:16px;padding:20px 22px}
+  @media (hover:hover){
+    .ep:hover{box-shadow:var(--shadow-border-hover)}
+  }
   .ep-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
   .ep-no{font-weight:700;color:var(--accent);font-size:1.05rem;white-space:nowrap}
   .ep-title{font-weight:700;font-size:1.12rem}
@@ -33,109 +55,134 @@
   .badge.done{color:var(--accent2)}
   .synopsis{color:var(--muted);font-size:.92rem;margin:8px 0 14px}
   .links{display:flex;flex-wrap:wrap;gap:8px}
-  .links a{display:inline-block;text-decoration:none;color:var(--ink);
+  .links a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);
     border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:.88rem;
-    background:var(--bg)}
-  .links a:hover{border-color:var(--accent);color:var(--accent)}
+    background:var(--chip-bg);-webkit-tap-highlight-color:transparent;
+    transition-property:transform,color,border-color,background-color,opacity;
+    transition-duration:150ms;transition-timing-function:ease-out}
+  .links a svg{width:16px;height:16px;flex:none}
+  @media (hover:hover){
+    .links a:hover{border-color:var(--accent);color:var(--accent)}
+    .links a.main:hover{opacity:.88;color:#fff}
+  }
+  .links a:active{transform:scale(0.96)}
+  .links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .links a.main{background:var(--accent);border-color:var(--accent);color:#fff}
-  .links a.main:hover{opacity:.88;color:#fff}
-  .missing{opacity:.55}
   footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:30px;line-height:1.9}
+
+  /* Entrance: staggered rise, gated behind reduced-motion preference */
+  @keyframes rise{
+    from{opacity:0;transform:translateY(12px);filter:blur(4px)}
+    to{opacity:1;transform:translateY(0);filter:blur(0)}
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .anim{animation:rise 300ms ease-out both;animation-delay:var(--d,0ms)}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1><span class="sakura">サクラサク</span>寮歌</h1>
-    <div class="subtitle">Sakura Saku Dorm Song: My Neighbor from Another World</div>
+    <h1 class="anim" style="--d:0ms"><span class="sakura">サクラサク</span>寮歌</h1>
+    <div class="subtitle anim" style="--d:100ms">Sakura Saku Dorm Song: My Neighbor from Another World</div>
   </header>
-  <p class="series-note">各話の原文・翻訳・中国語学習セットへのリンク集です。原文の正本は Dropbox「myproject/04English系/サクラサク」にあります。</p>
+  <p class="series-note anim" style="--d:200ms">各話の原文・翻訳・中国語学習セットへのリンク集です。原文の正本は Dropbox「myproject/04English系/サクラサク」にあります。</p>
 
-  <section class="ep">
-    <div class="ep-head">
-      <span class="ep-no">第1話</span>
-      <span class="ep-title">到着</span>
-      <span class="badge done">学習セット完成</span>
-    </div>
-    <p class="synopsis">上京初日。くそったれ親父への手紙、東京駅でなくした財布、仮坂の急な坂道。やっとたどり着いたサクラサク寮の玄関で、太郎は行き倒れる。</p>
-    <div class="links">
-      <a href="files/EP1CN_study.html" class="main">学習用HTML（拼音・対訳・音声）</a>
-      <a href="files/EP1CN_vocab.html">単語帳</a>
-      <a href="files/EP1CN_qwen3_full.mp3">全編音声（中国語・10分37秒）</a>
-      <a href="files/EP1JP.html">原文</a>
-      <a href="files/EP1CN_new.txt">簡体字訳</a>
-      <a href="files/EP1EN.html">英訳</a>
+  <section class="ep anim" style="--d:300ms">
+    <div class="ep-inner">
+      <div class="ep-head">
+        <span class="ep-no">第1話</span>
+        <span class="ep-title">到着</span>
+        <span class="badge done">学習セット完成</span>
+      </div>
+      <p class="synopsis">上京初日。くそったれ親父への手紙、東京駅でなくした財布、仮坂の急な坂道。やっとたどり着いたサクラサク寮の玄関で、太郎は行き倒れる。</p>
+      <div class="links">
+        <a href="files/EP1CN_study.html" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5C10.3 5.7 7.6 4.8 4 4.8v13c3.6 0 6.3.9 8 2.7 1.7-1.8 4.4-2.7 8-2.7v-13c-3.6 0-6.3.9-8 2.7Z"/><path d="M12 7.5v13"/></svg>学習用HTML（拼音・対訳・音声）</a>
+        <a href="files/EP1CN_vocab.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 10h9M7.5 14h5.5"/></svg>単語帳</a>
+        <a href="files/EP1CN_qwen3_full.mp3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.4 8.7v6.6L15.6 12Z" fill="currentColor" stroke="none"/></svg>全編音声（中国語・10分37秒）</a>
+        <a href="files/EP1JP.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>原文</a>
+        <a href="files/EP1CN_new.txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>簡体字訳</a>
+        <a href="files/EP1EN.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>英訳</a>
+      </div>
     </div>
   </section>
 
-  <section class="ep">
-    <div class="ep-head">
-      <span class="ep-no">第2話</span>
-      <span class="ep-title">歓迎会</span>
-      <span class="badge done">学習セット完成</span>
-    </div>
-    <p class="synopsis">二家・雪子・夏子との廊下の歓迎会。同じ大学に入る氷雨雪子との出会い、近づくなと言われる103号室、そして銀行で判明する「残高ゼロ」。</p>
-    <div class="links">
-      <a href="files/EP2CN_study.html" class="main">学習用HTML（拼音・対訳・音声）</a>
-      <a href="files/EP2CN_vocab.html">単語帳</a>
-      <a href="files/EP2CN_full.mp3">全編音声（中国語・12分06秒）</a>
-      <a href="files/EP2JP.html">原文</a>
-      <a href="files/EP2CN_new.txt">簡体字訳</a>
-      <a href="files/EP2EN.html">英訳（新訳）</a>
-    </div>
-  </section>
-
-  <section class="ep">
-    <div class="ep-head">
-      <span class="ep-no">第3話</span>
-      <span class="ep-title">銭湯の警告</span>
-      <span class="badge done">学習セット完成</span>
-    </div>
-    <p class="synopsis">金欠で再び玄関に倒れる太郎。銭湯で二家から「おユキちゃんに近づくな」と「仕事」の誘いを受け、雪子からは逆の懇願をされる。</p>
-    <div class="links">
-      <a href="files/EP3CN_study.html" class="main">学習用HTML（拼音・対訳・音声）</a>
-      <a href="files/EP3CN_vocab.html">単語帳</a>
-      <a href="files/EP3CN_full.mp3">全編音声（中国語・13分04秒）</a>
-      <a href="files/EP3JP.html">原文</a>
-      <a href="files/EP3CN_new.txt">簡体字訳</a>
-      <a href="files/EP3EN.html">英訳</a>
+  <section class="ep anim" style="--d:400ms">
+    <div class="ep-inner">
+      <div class="ep-head">
+        <span class="ep-no">第2話</span>
+        <span class="ep-title">歓迎会</span>
+        <span class="badge done">学習セット完成</span>
+      </div>
+      <p class="synopsis">二家・雪子・夏子との廊下の歓迎会。同じ大学に入る氷雨雪子との出会い、近づくなと言われる103号室、そして銀行で判明する「残高ゼロ」。</p>
+      <div class="links">
+        <a href="files/EP2CN_study.html" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5C10.3 5.7 7.6 4.8 4 4.8v13c3.6 0 6.3.9 8 2.7 1.7-1.8 4.4-2.7 8-2.7v-13c-3.6 0-6.3.9-8 2.7Z"/><path d="M12 7.5v13"/></svg>学習用HTML（拼音・対訳・音声）</a>
+        <a href="files/EP2CN_vocab.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 10h9M7.5 14h5.5"/></svg>単語帳</a>
+        <a href="files/EP2CN_full.mp3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.4 8.7v6.6L15.6 12Z" fill="currentColor" stroke="none"/></svg>全編音声（中国語・12分06秒）</a>
+        <a href="files/EP2JP.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>原文</a>
+        <a href="files/EP2CN_new.txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>簡体字訳</a>
+        <a href="files/EP2EN.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>英訳（新訳）</a>
+      </div>
     </div>
   </section>
 
-  <section class="ep">
-    <div class="ep-head">
-      <span class="ep-no">第4話</span>
-      <span class="ep-title">バイトなし、希望なし？</span>
-      <span class="badge done">学習セット完成（日本語は英語版から復元）</span>
-    </div>
-    <p class="synopsis">「サクラサク寮」と言った瞬間に断られるバイト探し。雪子は「ヤクザ」を知らなかった。二人で武蔵大のキャンパスを見学し、帰り着いた寮の上には――ドラゴンの影。日本語原文が行方不明のため、Obsidian に残っていた英語版から日本語を復元した。</p>
-    <div class="links">
-      <a href="files/EP4JP.html" class="main">日本語（復元版）</a>
-      <a href="files/EP4EN.html">英語版（現存する原文）</a>
-      <a href="files/EP4CN_new.txt">簡体字訳</a>
-      <a href="files/EP4CN_study.html">学習用HTML</a>
-      <a href="files/EP4CN_vocab.html">単語帳</a>
-      <a href="files/EP4CN_full.mp3">全編音声</a>
+  <section class="ep anim" style="--d:500ms">
+    <div class="ep-inner">
+      <div class="ep-head">
+        <span class="ep-no">第3話</span>
+        <span class="ep-title">銭湯の警告</span>
+        <span class="badge done">学習セット完成</span>
+      </div>
+      <p class="synopsis">金欠で再び玄関に倒れる太郎。銭湯で二家から「おユキちゃんに近づくな」と「仕事」の誘いを受け、雪子からは逆の懇願をされる。</p>
+      <div class="links">
+        <a href="files/EP3CN_study.html" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5C10.3 5.7 7.6 4.8 4 4.8v13c3.6 0 6.3.9 8 2.7 1.7-1.8 4.4-2.7 8-2.7v-13c-3.6 0-6.3.9-8 2.7Z"/><path d="M12 7.5v13"/></svg>学習用HTML（拼音・対訳・音声）</a>
+        <a href="files/EP3CN_vocab.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 10h9M7.5 14h5.5"/></svg>単語帳</a>
+        <a href="files/EP3CN_full.mp3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.4 8.7v6.6L15.6 12Z" fill="currentColor" stroke="none"/></svg>全編音声（中国語・13分04秒）</a>
+        <a href="files/EP3JP.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>原文</a>
+        <a href="files/EP3CN_new.txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>簡体字訳</a>
+        <a href="files/EP3EN.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>英訳</a>
+      </div>
     </div>
   </section>
 
-  <section class="ep">
-    <div class="ep-head">
-      <span class="ep-no">第5話</span>
-      <span class="ep-title">どこでもない場所への扉</span>
-      <span class="badge">準備中（振り分け・簡体字訳まで完了）</span>
+  <section class="ep anim" style="--d:600ms">
+    <div class="ep-inner">
+      <div class="ep-head">
+        <span class="ep-no">第4話</span>
+        <span class="ep-title">バイトなし、希望なし？</span>
+        <span class="badge done">学習セット完成（日本語は英語版から復元）</span>
+      </div>
+      <p class="synopsis">「サクラサク寮」と言った瞬間に断られるバイト探し。雪子は「ヤクザ」を知らなかった。二人で武蔵大のキャンパスを見学し、帰り着いた寮の上には――ドラゴンの影。日本語原文が行方不明のため、Obsidian に残っていた英語版から日本語を復元した。</p>
+      <div class="links">
+        <a href="files/EP4JP.html" class="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5C10.3 5.7 7.6 4.8 4 4.8v13c3.6 0 6.3.9 8 2.7 1.7-1.8 4.4-2.7 8-2.7v-13c-3.6 0-6.3.9-8 2.7Z"/><path d="M12 7.5v13"/></svg>日本語（復元版）</a>
+        <a href="files/EP4EN.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>英語版（現存する原文）</a>
+        <a href="files/EP4CN_new.txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>簡体字訳</a>
+        <a href="files/EP4CN_study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5C10.3 5.7 7.6 4.8 4 4.8v13c3.6 0 6.3.9 8 2.7 1.7-1.8 4.4-2.7 8-2.7v-13c-3.6 0-6.3.9-8 2.7Z"/><path d="M12 7.5v13"/></svg>学習用HTML</a>
+        <a href="files/EP4CN_vocab.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 10h9M7.5 14h5.5"/></svg>単語帳</a>
+        <a href="files/EP4CN_full.mp3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.4 8.7v6.6L15.6 12Z" fill="currentColor" stroke="none"/></svg>全編音声</a>
+      </div>
     </div>
-    <p class="synopsis">誰もいない静まり返った寮。103号室で高熱の少女を見つけた太郎は、押し入れの中の異様な扉を開けてしまい、ファンタジーの世界へ飲み込まれる。</p>
-    <div class="links">
-      <a href="files/EP5JP.html">原文</a>
-      <a href="files/EP5CN_new.txt">簡体字訳</a>
-      <a href="files/EP5EN.html">英訳</a>
+  </section>
+
+  <section class="ep anim" style="--d:700ms">
+    <div class="ep-inner">
+      <div class="ep-head">
+        <span class="ep-no">第5話</span>
+        <span class="ep-title">どこでもない場所への扉</span>
+        <span class="badge">準備中（振り分け・簡体字訳まで完了）</span>
+      </div>
+      <p class="synopsis">誰もいない静まり返った寮。103号室で高熱の少女を見つけた太郎は、押し入れの中の異様な扉を開けてしまい、ファンタジーの世界へ飲み込まれる。</p>
+      <div class="links">
+        <a href="files/EP5JP.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>原文</a>
+        <a href="files/EP5CN_new.txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>簡体字訳</a>
+        <a href="files/EP5EN.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8L18.5 8v12.5h-12.5Z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>英訳</a>
+      </div>
     </div>
   </section>
 
   <footer>
     配役（中国語音声）：太郎=Dylan／二家=Uncle_Fu／雪子=Serena／夏子=Vivian<br>
-    ポータル作成：2026-11-19
+    ポータル作成：2026-11-19／デザイン刷新：2026-12-02
   </footer>
 </div>
 </body>
